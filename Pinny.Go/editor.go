@@ -12,6 +12,8 @@ const (
 	wmChar       = 0x0102
 	emGetSel     = 0x00B0
 	emReplaceSel = 0x00C2
+	ctrlAChar    = 0x01
+	ctrlBackChar = 0x7f
 )
 
 func handleEditorMessage(message msg) bool {
@@ -44,14 +46,18 @@ func handleEditorMessage(message msg) bool {
 			}
 		}
 	}
-	// TranslateMessage produces DEL for Ctrl+Backspace. The standard EDIT
-	// control does not implement word deletion for this character.
-	if message.message != wmChar || message.wParam != 0x7f {
+	// Handle the control characters emitted by TranslateMessage before the
+	// standard multiline EDIT control receives them.
+	if message.message != wmChar || (message.wParam != ctrlAChar && message.wParam != ctrlBackChar) {
 		return false
 	}
 	for _, n := range windows {
 		if n.edit == message.hwnd {
-			deletePreviousWord(n.edit)
+			if message.wParam == ctrlAChar {
+				call(sendMessage, n.edit, emSetSel, 0, ^uintptr(0))
+			} else {
+				deletePreviousWord(n.edit)
+			}
 			return true
 		}
 	}

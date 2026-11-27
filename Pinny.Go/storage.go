@@ -24,6 +24,7 @@ type noteState struct {
 	Height   float64          `json:"Height"`
 	IsPinned bool             `json:"IsPinned"`
 	Theme    string           `json:"Theme"`
+	Unseen   bool             `json:"Unseen,omitempty"`
 	Stack    *stackMembership `json:"Stack,omitempty"`
 	ReturnTo *stackPosition   `json:"ReturnToStack,omitempty"`
 	noteDates

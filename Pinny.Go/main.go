@@ -46,7 +46,9 @@ const (
 	minimizeButton    = 7
 	minimizeAllButton = 8
 	restoreAllButton  = 9
+	markSeenButton    = 10
 	baseHeaderWidth   = 252
+	newNoteBannerH    = 30
 
 	wmDestroy       = 0x0002
 	wmMove          = 0x0003
@@ -144,6 +146,7 @@ type note struct {
 	id               string
 	theme            string
 	pinned           bool
+	unseen           bool
 	loading          bool
 	hovered, pressed int
 	scrollbar        bool
@@ -157,6 +160,7 @@ type initialNote struct {
 	id                  string
 	text, theme, title  string
 	pinned              bool
+	unseen              bool
 	stack               *noteStack
 	returnTo            *stackPosition
 	dates               noteDates
@@ -453,7 +457,7 @@ func savedNoteInput(state noteState) initialNote {
 	return initialNote{
 		id: state.ID, x: x, y: y, width: width, height: height,
 		text: state.Text, theme: theme, title: state.Title, pinned: state.IsPinned,
-		returnTo: state.ReturnTo, dates: state.noteDates,
+		returnTo: state.ReturnTo, dates: state.noteDates, unseen: state.Unseen,
 	}
 }
 func showNote(input initialNote) error {
@@ -486,7 +490,7 @@ func showNote(input initialNote) error {
 	}
 	n := &note{id: input.id, theme: input.theme, title: cleanTitle(input.title), pinned: input.pinned,
 		normalBounds: rect{x, y, x + width, y + height},
-		loading:      true, stack: input.stack, returnTo: input.returnTo, dates: input.dates}
+		loading:      true, stack: input.stack, returnTo: input.returnTo, dates: input.dates, unseen: input.unseen}
 	windows[hwnd] = n
 	updateWindowTitle(hwnd, n)
 	windowOrder = append(windowOrder, hwnd)
@@ -637,20 +641,24 @@ func resizeEdit(hwnd uintptr, n *note) {
 	}
 	var client rect
 	call(getClientRect, hwnd, uintptr(unsafe.Pointer(&client)))
+	top := int32(headerH + 2)
+	if n.unseen {
+		top += newNoteBannerH
+	}
 	left := int32(1)
 	if n.stack != nil && n.stack.list != 0 {
 		listWidth := clamp(client.right/3, 70, 240)
-		call(moveWindow, n.stack.list, 1, headerH+2, uintptr(listWidth), uintptr(clamp(client.bottom-headerH-4, 1, 10000)), 1)
+		call(moveWindow, n.stack.list, 1, uintptr(top), uintptr(listWidth), uintptr(clamp(client.bottom-top-2, 1, 10000)), 1)
 		left = listWidth + 2
 	}
-	width, height := client.right-left-1, client.bottom-headerH-10
+	width, height := client.right-left-1, client.bottom-top-8
 	if width < 1 {
 		width = 1
 	}
 	if height < 1 {
 		height = 1
 	}
-	call(moveWindow, n.edit, uintptr(left), headerH+2, uintptr(width), uintptr(height), 1)
+	call(moveWindow, n.edit, uintptr(left), uintptr(top), uintptr(width), uintptr(height), 1)
 	if n.titleEdit != 0 {
 		call(moveWindow, n.titleEdit, 10, 6, uintptr(clamp(client.right-headerButtonsWidth(n)-10, 1, 10000)), 22, 1)
 	}
@@ -675,7 +683,7 @@ func updateScrollbar(n *note) {
 }
 func buttonAt(hwnd, lp uintptr) int {
 	x, y := low(lp), high(lp)
-	if y < 0 || y >= headerH {
+	if y < 0 {
 		return 0
 	}
 	var area rect
@@ -683,8 +691,16 @@ func buttonAt(hwnd, lp uintptr) int {
 	if x < 0 || x >= area.right {
 		return 0
 	}
-	left := area.right - headerButtonsWidth(windows[hwnd])
-	for _, button := range headerButtons(windows[hwnd]) {
+	n := windows[hwnd]
+	if y >= headerH {
+		bounds := markSeenBounds(area.right)
+		if n.unseen && x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom {
+			return markSeenButton
+		}
+		return 0
+	}
+	left := area.right - headerButtonsWidth(n)
+	for _, button := range headerButtons(n) {
 		if x >= left && x < left+button.width {
 			return button.id
 		}
@@ -1087,6 +1103,12 @@ func clickButton(hwnd uintptr, n *note, button int) {
 		minimizeAllNotes()
 	case restoreAllButton:
 		restoreAllNotes(hwnd)
+	case markSeenButton:
+		n.unseen = false
+		n.hovered = 0
+		resizeEdit(hwnd, n)
+		call(invalidateRect, hwnd, 0, 0)
+		queueSave(hwnd)
 	case stackUpButton:
 		moveStackNote(hwnd, n, n.stack.active-1)
 	case stackDownButton:
@@ -1176,6 +1198,11 @@ func text(dc uintptr, value string, bounds rect, format uintptr, color uint32) {
 		uintptr(unsafe.Pointer(&bounds)), format)
 	runtime.KeepAlive(utf16)
 }
+
+func markSeenBounds(right int32) rect {
+	return rect{right - 145, headerH + 3, right - 9, headerH + newNoteBannerH - 3}
+}
+
 func paintHeader(hwnd uintptr, n *note) {
 	var ps paintStruct
 	dc := call(beginPaint, hwnd, uintptr(unsafe.Pointer(&ps)))
@@ -1191,6 +1218,21 @@ func paintHeader(hwnd uintptr, n *note) {
 	call(setBkMode, dc, 1)
 	oldFont := call(selectObject, dc, font)
 	defer call(selectObject, dc, oldFont)
+	if n.unseen {
+		accent := palettes["Soft yellow"]
+		banner := rect{1, headerH, bounds.right - 1, headerH + newNoteBannerH}
+		call(fillRect, dc, uintptr(unsafe.Pointer(&banner)), accent.header)
+		button := markSeenBounds(bounds.right)
+		brush := accent.surface
+		if n.hovered == markSeenButton {
+			brush = accent.hover
+		}
+		call(fillRect, dc, uintptr(unsafe.Pointer(&button)), brush)
+		call(frameRect, dc, uintptr(unsafe.Pointer(&button)), accent.border)
+		label := rect{10, banner.top, button.left, banner.bottom}
+		text(dc, "New from PWA", label, dtVCenter|dtSingleLine, accent.inkColor)
+		text(dc, "✓ Mark as seen", button, dtCenter|dtVCenter|dtSingleLine, accent.inkColor)
+	}
 	title := rect{10, 1, bounds.right - headerButtonsWidth(n), headerH - 1}
 	if title.right < 10 {
 		title.right = 10

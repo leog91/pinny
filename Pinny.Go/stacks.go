@@ -99,7 +99,8 @@ func showSavedNotes(states []noteState) error {
 }
 
 func activeNoteState(n *note) noteState {
-	return noteState{ID: n.id, Title: currentTitle(n), Text: editorText(n.edit), Theme: n.theme, ReturnTo: n.returnTo, noteDates: n.dates}
+	return noteState{ID: n.id, Title: currentTitle(n), Text: editorText(n.edit), Theme: n.theme,
+		Unseen: n.unseen, ReturnTo: n.returnTo, noteDates: n.dates}
 }
 
 func snapshotWindow(hwnd uintptr, n *note) ([]noteState, error) {
@@ -202,6 +203,11 @@ func loadStackNote(hwnd uintptr, n *note, index int) {
 	state := stack.notes[index]
 	n.id, n.title, n.theme, n.returnTo = state.ID, cleanTitle(state.Title), savedNoteInput(state).theme, state.ReturnTo
 	n.dates = state.noteDates
+	if n.unseen != state.Unseen {
+		n.unseen = state.Unseen
+		n.hovered, n.pressed = 0, 0
+		resizeEdit(hwnd, n)
+	}
 	n.loading = true
 	call(setWindowText, n.edit, uintptr(unsafe.Pointer(wide(state.Text))))
 	call(sendMessage, n.edit, emSetSel, 0, 0)

@@ -34,6 +34,7 @@ func TestSyncWithLiveNotes(t *testing.T) {
 		t.Fatal("could not register test note class")
 	}
 	palettes["Light"] = makePalette(255, 255, 255, 244, 245, 247, 200, 205, 211, 225, 229, 235, 32, 35, 40, 85, 91, 99)
+	palettes["Soft yellow"] = makePalette(255, 249, 196, 245, 232, 153, 203, 184, 104, 237, 220, 131, 60, 51, 25, 106, 91, 48)
 	defer func() {
 		stopSync()
 		stopSaveTimer()
@@ -157,6 +158,38 @@ func TestSyncWithLiveNotes(t *testing.T) {
 	if saved[1].CreatedAt == nil || !saved[1].CreatedAt.Equal(created) ||
 		saved[1].ModifiedAt == nil || !saved[1].ModifiedAt.Equal(created) {
 		t.Fatal("incoming note did not retain the cloud submission date")
+	}
+	if saved[0].Unseen || !saved[1].Unseen {
+		t.Fatal("only the incoming note should be saved as unseen")
+	}
+	call(destroyWindow, windowOrder[1])
+	if err := showSavedNote(saved[1]); err != nil {
+		t.Fatal(err)
+	}
+	incoming := windowOrder[1]
+	var area rect
+	call(getClientRect, incoming, uintptr(unsafe.Pointer(&area)))
+	button := markSeenBounds(area.right)
+	click := uintptr(button.left+1) | uintptr(button.top+1)<<16
+	if buttonAt(incoming, click) != markSeenButton {
+		t.Fatal("reopened unseen note has no mark-as-seen button")
+	}
+	call(sendMessage, incoming, wmLButtonDown, 0, click)
+	call(sendMessage, incoming, wmLButtonUp, 0, click)
+	if windows[incoming].unseen || buttonAt(incoming, click) != 0 {
+		t.Fatal("mark-as-seen click did not clear the banner")
+	}
+	call(sendMessage, incoming, wmTimer, 1, 0)
+	saved, err = loadNotes(dataDir)
+	if err != nil || len(saved) != 2 || saved[1].Unseen || saved[1].Text != "[ ] Incoming test" ||
+		saved[1].Theme != "Light" || saved[1].ModifiedAt == nil || !saved[1].ModifiedAt.Equal(created) {
+		t.Fatal("marking the note as seen did not persist independently of note content and appearance")
+	}
+	if err := applyIncoming(server.URL, []capture.Item{item}); err != nil {
+		t.Fatal(err)
+	}
+	if len(windows) != 2 || windows[incoming].unseen {
+		t.Fatal("replaying a delivery marked the note as new again")
 	}
 	// Lost cloud ack / restart / permanent local deletion cannot recreate a receipt.
 	call(destroyWindow, windowOrder[1])
