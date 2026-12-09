@@ -496,11 +496,10 @@ func showNote(input initialNote) error {
 	windowOrder = append(windowOrder, hwnd)
 	n.menu = call(createPopupMenu)
 	call(appendMenu, n.menu, 0, allNotesID, uintptr(unsafe.Pointer(wide("All notes..."))))
-	call(appendMenu, n.menu, 0, renameID, uintptr(unsafe.Pointer(wide("Rename note..."))))
-	call(appendMenu, n.menu, 0, minimizeID, uintptr(unsafe.Pointer(wide("Minimize this note"))))
-	call(appendMenu, n.menu, 0, minimizeAllID, uintptr(unsafe.Pointer(wide("Minimize all notes"))))
-	call(appendMenu, n.menu, 0, restoreAllID, uintptr(unsafe.Pointer(wide("Restore all notes"))))
+	n.stackMenu = call(createPopupMenu)
+	call(appendMenu, n.menu, mfPopup, n.stackMenu, uintptr(unsafe.Pointer(wide("Stacks"))))
 	call(appendMenu, n.menu, mfSeparator, 0, 0)
+	call(appendMenu, n.menu, 0, renameID, uintptr(unsafe.Pointer(wide("Rename note..."))))
 	n.colorMenu = call(createPopupMenu)
 	for _, option := range noteColors {
 		call(appendMenu, n.colorMenu, 0, option.id, uintptr(unsafe.Pointer(wide(option.name))))
@@ -508,17 +507,19 @@ func showNote(input initialNote) error {
 	call(appendMenu, n.menu, mfPopup, n.colorMenu, uintptr(unsafe.Pointer(wide("Note color"))))
 	updateColorMenu(n)
 	call(appendMenu, n.menu, mfSeparator, 0, 0)
-	call(appendMenu, n.menu, 0, trashID, uintptr(unsafe.Pointer(wide("Move this note to Trash"))))
+	appendTrashMenuItem(n.menu)
 	call(appendMenu, n.menu, 0, viewTrashID, uintptr(unsafe.Pointer(wide("View Trash..."))))
 	call(appendMenu, n.menu, 0, restoreID, uintptr(unsafe.Pointer(wide("Restore last deleted note"))))
+	call(appendMenu, n.menu, mfSeparator, 0, 0)
+	call(appendMenu, n.menu, 0, minimizeID, uintptr(unsafe.Pointer(wide("Minimize this note"))))
+	call(appendMenu, n.menu, 0, minimizeAllID, uintptr(unsafe.Pointer(wide("Minimize all notes"))))
+	call(appendMenu, n.menu, 0, restoreAllID, uintptr(unsafe.Pointer(wide("Restore all notes"))))
 	call(appendMenu, n.menu, mfSeparator, 0, 0)
 	call(appendMenu, n.menu, 0, exportID, uintptr(unsafe.Pointer(wide("Export notes..."))))
 	call(appendMenu, n.menu, 0, importID, uintptr(unsafe.Pointer(wide("Import notes..."))))
 	call(appendMenu, n.menu, 0, locationID, uintptr(unsafe.Pointer(wide("Choose notes folder..."))))
 	appendSyncMenu(n)
 	call(appendMenu, n.menu, mfSeparator, 0, 0)
-	n.stackMenu = call(createPopupMenu)
-	call(appendMenu, n.menu, mfPopup, n.stackMenu, uintptr(unsafe.Pointer(wide("Stacks"))))
 	call(appendMenu, n.menu, 0, quitID, uintptr(unsafe.Pointer(wide("Quit Pinny (keep notes)"))))
 	initialText := syscall.StringToUTF16(input.text)
 	n.edit = call(createWindow, 0, uintptr(unsafe.Pointer(wide("EDIT"))),
@@ -767,6 +768,14 @@ func wndProc(hwnd, message, wp, lp uintptr) uintptr {
 	case wmPaint:
 		paintHeader(hwnd, n)
 		return 0
+	case wmMeasureItem:
+		if wp == 0 && measureTrashMenuItem(hwnd, (*measureItem)(unsafe.Pointer(lp))) {
+			return 1
+		}
+	case wmDrawItem:
+		if wp == 0 && drawTrashMenuItem((*drawItem)(unsafe.Pointer(lp))) {
+			return 1
+		}
 	case wmMouseMove:
 		hover := buttonAt(hwnd, lp)
 		if hover != n.hovered {
