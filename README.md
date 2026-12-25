@@ -211,6 +211,22 @@ and [API and recovery](docs/SYNC.md).
 · [Executable and source sizes, for curiosity](Benchmarks/runs/2026-11-16-rune-comparison-02/SIZE.md)
 · [Rune build and experiment notes](Experiments/Pinny.Rune/README.md)
 
+### December comparison with Blood UI and Blood Win32
+
+![December Pinny benchmark comparing private working set, all-window responsiveness and idle CPU for Blood UI, Blood Win32, Rust Win32 and Go Win32](Benchmarks/runs/2026-12-25-blood-win32/comparison.svg)
+
+With five notes, **Blood Win32 used 1.22 MiB of private working set and all
+windows responded in 90 ms**, close to the Go and Rust Win32 builds. Blood UI
+used **180.77 MiB and took 451 ms**. With one note, Blood Win32 measured
+1.21 MiB and 38 ms, and Blood UI measured 57.50 MiB and 285 ms.
+
+These are medians from three Windows runs per build and note count. Both Blood
+builds use the same compiler and synthetic note text. Blood UI uses a GPU
+renderer and larger outer windows, while Blood Win32 uses native controls.
+
+[Full report and raw data](Benchmarks/runs/2026-12-25-blood-win32/README.md)
+· [Build and rerun instructions](Experiments/Pinny.BloodWin32/README.md)
+
 ### November comparison with Rune
 
 ![November Pinny benchmark: private working set, all-window responsiveness and idle CPU for six implementations](Benchmarks/runs/2026-11-16-rune-comparison-02/comparison.svg)
