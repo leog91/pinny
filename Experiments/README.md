@@ -22,3 +22,8 @@ Treat the three C# folders as frozen when adding features. If a new comparison i
 `Pinny.Rust/` and `Pinny.Go/` are additional independent Win32 experiments for runtime cost comparisons. Rust creates benchmark notes in memory. Go saves and restores notes in the same JSON format as the C# builds, using its own default data directory. The Go experiment is the frozen source from which the active `../Pinny.Go/` app was copied. Both experiments are included in the [single five-build benchmark](../Benchmarks/README.md). See [native build and run commands](../Benchmarks/README.md#rust-and-go-win32-experiments).
 
 From the repository root on Windows, run `Benchmarks\Publish-Baseline.ps1` with the .NET 8 SDK to produce the three double-clickable executables in `dist\baseline-2026-09-27\`. See [benchmark method and results](../Benchmarks/README.md).
+
+The [Blood UI](Pinny.Blood/README.md) and [Blood Win32](Pinny.BloodWin32/README.md)
+experiments are opt-in candidates in the Windows comparison runner. They use the
+same Blood compiler and synthetic workload, with GPU-rendered and direct Win32
+interfaces respectively.

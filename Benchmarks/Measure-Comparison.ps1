@@ -22,7 +22,9 @@ $catalog = @(
     @{ Name = 'Win32'; Exe = 'dist\baseline-2026-09-27\win32\Pinny.Win32.exe'; Input = 'JSON' },
     @{ Name = 'Rust Win32'; Exe = 'dist\native\Pinny.Rust.exe'; Input = 'synthetic' },
     @{ Name = 'Go Win32'; Exe = 'dist\native\Pinny.Go.exe'; Input = 'JSON' },
-    @{ Name = 'Rust Rune'; Exe = 'dist\native\Pinny.Rune.exe'; Input = 'JSON (read only)' }
+    @{ Name = 'Rust Rune'; Exe = 'dist\native\Pinny.Rune.exe'; Input = 'JSON (read only)' },
+    @{ Name = 'Blood UI'; Exe = 'dist\native\Pinny.Blood.exe'; Input = 'synthetic' },
+    @{ Name = 'Blood Win32'; Exe = 'dist\native\Pinny.BloodWin32.exe'; Input = 'synthetic' }
 )
 foreach ($name in $Variants) { if ($name -notin $catalog.Name) { throw "Unknown variant: $name" } }
 $selected = @($catalog | Where-Object { $_.Name -in $Variants })
@@ -122,15 +124,17 @@ $metadata = [ordered]@{
             'Rust Win32' { 'Experiments/Pinny.Rust/src' }
             'Go Win32' { 'Experiments/Pinny.Go' }
             'Rust Rune' { 'Experiments/Pinny.Rune/src' }
+            'Blood UI' { 'Experiments/Pinny.Blood' }
+            'Blood Win32' { 'Experiments/Pinny.BloodWin32' }
         }
         $files = @($paths | ForEach-Object { Get-ChildItem -LiteralPath (Join-Path $repo $_) -Recurse -File } |
-            Where-Object { $_.Extension -in @('.cs','.xaml','.go','.rs') -and $_.FullName -notmatch '[\\/](bin|obj|target)[\\/]' })
+            Where-Object { $_.Extension -in @('.cs','.xaml','.go','.rs','.blood','.c') -and $_.FullName -notmatch '[\\/](bin|obj|target)[\\/]' })
         $lines = 0; $bytes = 0
         foreach ($file in $files) { $lines += @(Get-Content -LiteralPath $file.FullName).Count; $bytes += $file.Length }
         @{ Variant=$_.Name; Files=$files.Count; Lines=$lines; Bytes=$bytes; Includes=($paths -join ', ') }
     })
     StartupDefinition = 'First visible note; all requested notes visible and WM_NULL-responsive, followed by DwmFlush. Neither proves first text paint.'
-    Workload = 'One/five Light notes, 320x320 requested units, same two-line text; positions 80+32*i. Rust Win32 constructs content in memory; others parse isolated JSON.'
+    Workload = 'One/five Light notes, 320x320 requested units, same two-line text; positions 80+32*i. Synthetic variants construct content in memory; JSON variants load isolated fixtures.'
 }
 $metadata | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $OutputDirectory 'environment.json') -Encoding utf8
 $results = [System.Collections.Generic.List[object]]::new()

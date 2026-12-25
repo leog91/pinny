@@ -1,0 +1,111 @@
+{
+  "StartedUtc": "2026-12-25T18:37:09.7914462Z",
+  "OS": "Microsoft Windows NT 10.0.26300.0",
+  "Cpu": [
+    {
+      "Name": "AMD Ryzen 5 7600X 6-Core Processor             ",
+      "NumberOfCores": 6,
+      "NumberOfLogicalProcessors": 12
+    }
+  ],
+  "Gpu": [
+    {
+      "Name": "AMD Radeon(TM) Graphics",
+      "DriverVersion": "32.0.21030.2001"
+    },
+    {
+      "Name": "NVIDIA GeForce RTX 4070",
+      "DriverVersion": "32.0.16.2140"
+    }
+  ],
+  "LogicalProcessors": 12,
+  "Repetitions": 3,
+  "NoteCounts": [
+    1,
+    5
+  ],
+  "SettleSeconds": 3,
+  "CpuSeconds": 5,
+  "Seed": 20261116,
+  "Warmup": true,
+  "GitRevision": "74e55a27c7d9d5a160f7c05d8c658ead494a6378",
+  "GitStatus": [
+    " M .gitattributes",
+    " M Benchmarks/COMPARISON.md",
+    " M Benchmarks/Measure-Comparison.ps1",
+    " M Benchmarks/Write-ComparisonReport.ps1",
+    " M Experiments/README.md",
+    "?? Benchmarks/Build-Blood.ps1",
+    "?? Benchmarks/runs/2026-12-25-blood-ui/",
+    "?? Experiments/Pinny.Blood/",
+    "?? Experiments/Pinny.BloodWin32/"
+  ],
+  "Tools": {
+    "Go": "go version go1.27.1 windows/amd64",
+    "Dotnet": null,
+    "RuneRust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "Rust": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "Binaries": [
+    {
+      "Input": "synthetic",
+      "Sha256": "1AD9E91A49B387B64BA0C8998835F37BA2A7BF5A3281ED3F09D8C5C39D758F07",
+      "Variant": "Rust Win32",
+      "Path": "dist\\native\\Pinny.Rust.exe",
+      "Bytes": 290304
+    },
+    {
+      "Input": "JSON",
+      "Sha256": "B3D1F903D676FE095C8208A4D643FAD480F9CE2E017100DD036B237EBE005C5B",
+      "Variant": "Go Win32",
+      "Path": "dist\\native\\Pinny.Go.exe",
+      "Bytes": 2860032
+    },
+    {
+      "Input": "synthetic",
+      "Sha256": "C766DCE2161922FA44FA82F0360198255721EFEA8194419F14960A44F91092C7",
+      "Variant": "Blood UI",
+      "Path": "dist\\native\\Pinny.Blood.exe",
+      "Bytes": 1248256
+    },
+    {
+      "Input": "synthetic",
+      "Sha256": "0FA0A9873FAA641A4EEE153204BE56D527A0CA7D8F2CADD00205C912BAA23FFB",
+      "Variant": "Blood Win32",
+      "Path": "dist\\native\\Pinny.BloodWin32.exe",
+      "Bytes": 118784
+    }
+  ],
+  "SourceSizes": [
+    {
+      "Files": 1,
+      "Variant": "Rust Win32",
+      "Includes": "Experiments/Pinny.Rust/src",
+      "Lines": 483,
+      "Bytes": 20891
+    },
+    {
+      "Files": 2,
+      "Variant": "Go Win32",
+      "Includes": "Experiments/Pinny.Go",
+      "Lines": 915,
+      "Bytes": 26088
+    },
+    {
+      "Files": 2,
+      "Variant": "Blood UI",
+      "Includes": "Experiments/Pinny.Blood",
+      "Lines": 95,
+      "Bytes": 2940
+    },
+    {
+      "Files": 4,
+      "Variant": "Blood Win32",
+      "Includes": "Experiments/Pinny.BloodWin32",
+      "Lines": 241,
+      "Bytes": 9975
+    }
+  ],
+  "StartupDefinition": "First visible note; all requested notes visible and WM_NULL-responsive, followed by DwmFlush. Neither proves first text paint.",
+  "Workload": "One/five Light notes, 320x320 requested units, same two-line text; positions 80+32*i. Synthetic variants construct content in memory; JSON variants load isolated fixtures."
+}

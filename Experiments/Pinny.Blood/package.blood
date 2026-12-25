@@ -1,0 +1,14 @@
+Package {
+    name: "pinny_blood"
+    entry: "pinny_blood.main"
+    caps: [.Env, .Stdio]
+    deps: [
+        Dep { name: "ui", allow_ffi: true }
+        Dep { name: "ui.app", allow_ffi: true }
+        Dep { name: "ui.tokens" }
+    ]
+    ffi: Ffi {
+        symbols: []
+        windows: Link { ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"] }
+    }
+}

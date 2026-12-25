@@ -72,7 +72,7 @@ $md.Add('| Implementation | EXE MiB | Input |')
 $md.Add('| --- | ---: | --- |')
 foreach ($binary in $envInfo.Binaries) { $md.Add("| $($binary.Variant) | $(Display ($binary.Bytes/1MB) '0.00') | $($binary.Input) |") }
 $md.Add('')
-$md.Add('EXE size is not installed footprint: the C# builds are self-contained compressed single files; framework libraries and native drivers can allocate or extract other data. Rune uses the pinned revision in Experiments/Pinny.Rune/rune-revision.txt; its build notes describe enabled features and compiler settings.')
+$md.Add('EXE size covers the executable on disk. Framework libraries and native drivers may allocate or extract additional data at runtime.')
 $md.Add('')
 $md.Add('## Geometry and remaining limits')
 $md.Add('')
@@ -87,9 +87,9 @@ foreach ($group in ($rows | Group-Object Variant, Notes)) {
     $md.Add("| $($group.Group[0].Variant) | $($group.Group[0].Notes) | $geometry |")
 }
 $md.Add('')
-$md.Add('- Startup ends at visible windows / WM_NULL responsiveness plus a compositor flush. It does **not** prove first rendered text or GPU completion. First-paint instrumentation across all six implementations remains future work.')
+$md.Add('- Startup ends at visible windows / WM_NULL responsiveness plus a compositor flush. It does **not** prove first rendered text or GPU completion.')
 $md.Add('- All implementations request the same Light-note workload. Different DPI awareness, layout engines, wrapping and native controls can still produce different physical geometry; inspect the table above before treating the runs as pixel-equivalent.')
-$md.Add('- Rust Win32 generates content in memory; the others parse JSON. Rune edits remain in memory and never save the input. The others have different persistence behavior. This is a UI-cost experiment, not full application parity or a storage benchmark.')
+$md.Add('- The input mode is recorded per variant. Synthetic workloads generate content in memory. JSON workloads load isolated fixtures, with persistence behavior varying by implementation. The suite measures UI costs.')
 $md.Add('- GPU counters are best effort and per process. Unavailable includes no matching instance. Zero is a sampled zero. Driver/compositor allocations outside the process are excluded; GPU and CPU memory can overlap and must not be added into a claimed total.')
 $md.Add('- Notes are staggered and overlap, matching the original workload. Initial editor focus/caret behavior is framework-dependent; caret state and occlusion can affect idle activity. Background machine activity and warm OS/driver caches remain uncontrolled.')
 $md.Add('- No language-wide performance conclusion follows from these implementations. The active Go application is outside this frozen comparison.')
@@ -107,9 +107,9 @@ foreach ($binary in $envInfo.Binaries) {
     $sizeNotes.Add("| $($binary.Variant) | $(Display ($binary.Bytes/1MB) '0.00') | $($source.Files) | $($source.Lines) | $(Display ($source.Bytes/1KB)) |")
 }
 $sizeNotes.Add('')
-$sizeNotes.Add('- Source lines are physical lines including blanks, comments and any tests in the counted app files. Only .cs, .xaml, .go and .rs files are counted; generated bin/obj/target trees, dependencies, lockfiles, icons and project files are excluded. Shared C# model/storage source is counted in each implementation that compiles it.')
-$sizeNotes.Add('- C# executables bundle a compressed .NET runtime. Rust and Go executables include linked runtime/library code but still depend on Windows system components. Rune also uses graphics drivers. EXE size is not installed or in-memory size.')
-$sizeNotes.Add('- Rune app source is small partly because the framework supplies layout, text editing, rendering and shell code. Direct Win32 source implements much of that itself. The Rune experiment also has fewer storage features. Lines of code are not a measure of equivalent functionality or maintenance quality.')
+$sizeNotes.Add('- Source lines include blanks, comments and tests in the counted .cs, .xaml, .go, .rs, .blood and .c files. Blood manifests count as .blood files. Build output, dependency trees, lockfiles and icons are excluded. Shared C# model and storage source counts toward each implementation that compiles it.')
+$sizeNotes.Add('- The executable sizes cover linked code and bundled resources. The implementations also use Windows system components, and GPU-rendered variants use graphics drivers.')
+$sizeNotes.Add('- Source counts cover the app files listed above. Toolkit code and app features differ across variants.')
 $sizeNotes.Add('- SDK installations, compiler caches and framework source checkouts are development-only and are not shipped. Their disk usage depends heavily on toolchain versions, shared caches and which targets have been built, so they are not attributed to a language here.')
 $sizeNotes | Set-Content -LiteralPath (Join-Path $Directory 'SIZE.md') -Encoding utf8
 

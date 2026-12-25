@@ -1,0 +1,21 @@
+Package {
+    name: "pinny_blood_win32"
+    entry: "pinny_blood_win32.main"
+    caps: [.Env]
+    ffi: Ffi {
+        symbols: [
+            "pinny_register_note_class", "pinny_blood_note_proc",
+            "GetModuleHandleW", "CreateWindowExW", "DefWindowProcW",
+            "GetClassLongPtrW", "SetClassLongPtrW", "DestroyWindow",
+            "GetClientRect", "GetDlgItem", "MoveWindow", "SendMessageW",
+            "ShowWindow", "UpdateWindow", "SetFocus", "ShowScrollBar",
+            "GetMessageW", "TranslateMessage", "DispatchMessageW", "PostQuitMessage",
+            "CreateFontW", "DeleteObject"
+        ]
+        windows: Link {
+            c_sources: ["register.c"]
+            libs: ["user32", "gdi32"]
+            ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"]
+        }
+    }
+}

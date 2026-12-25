@@ -1,0 +1,73 @@
+namespace pinny_blood_win32
+
+// Windows x64 Win32 ABI. Handles and WPARAM are pointer-sized, as is LRESULT.
+@repr(C)
+@derive(Copy)
+priv struct Rect {
+    left: i32 = 0
+    top: i32 = 0
+    right: i32 = 0
+    bottom: i32 = 0
+}
+
+@repr(C)
+@derive(Copy)
+priv struct Message {
+    window: u64 = 0
+    code: u32 = 0
+    wparam: u64 = 0
+    lparam: i64 = 0
+    time: u32 = 0
+    x: i32 = 0
+    y: i32 = 0
+    reserved: u32 = 0
+}
+
+priv extern service Win32 {
+    fn register_class(instance: u64, @ptr name: [u16], proc: std.ffi.CFn<fn(u64, u32, u64, i64) -> i64>) -> u16 = "pinny_register_note_class"
+    fn module_handle(name: u64) -> u64 = "GetModuleHandleW"
+    fn create_window(ex_style: u32, @ptr class_name: [u16], @ptr title: [u16], style: u32,
+        x: i32, y: i32, width: i32, height: i32, parent: u64, menu: u64, instance: u64, param: u64) -> u64 = "CreateWindowExW"
+    fn default_proc(window: u64, code: u32, wparam: u64, lparam: i64) -> i64 = "DefWindowProcW"
+    fn class_count(window: u64, index: i32) -> u64 = "GetClassLongPtrW"
+    fn set_class_count(window: u64, index: i32, value: u64) -> u64 = "SetClassLongPtrW"
+    fn destroy_window(window: u64) -> i32 = "DestroyWindow"
+    fn client_rect(window: u64, mut rect: Rect) -> i32 = "GetClientRect"
+    fn child(window: u64, id: i32) -> u64 = "GetDlgItem"
+    fn move_window(window: u64, x: i32, y: i32, width: i32, height: i32, repaint: i32) -> i32 = "MoveWindow"
+    fn send(window: u64, code: u32, wparam: u64, lparam: i64) -> i64 = "SendMessageW"
+    fn show_window(window: u64, command: i32) -> i32 = "ShowWindow"
+    fn update_window(window: u64) -> i32 = "UpdateWindow"
+    fn set_focus(window: u64) -> u64 = "SetFocus"
+    fn show_scroll_bar(window: u64, bar: i32, show: i32) -> i32 = "ShowScrollBar"
+    fn get_message(mut message: Message, window: u64, min: u32, max: u32) -> i32 = "GetMessageW"
+    fn translate(message: Message) -> i32 = "TranslateMessage"
+    fn dispatch(message: Message) -> i64 = "DispatchMessageW"
+    fn quit(code: i32) = "PostQuitMessage"
+    fn create_font(height: i32, width: i32, escapement: i32, orientation: i32, weight: i32,
+        italic: u32, underline: u32, strikeout: u32, charset: u32, output_precision: u32,
+        clip_precision: u32, quality: u32, family: u32, @ptr name: [u16]) -> u64 = "CreateFontW"
+    fn delete_object(handle: u64) -> i32 = "DeleteObject"
+}
+
+priv const WS_EX_APPWINDOW: u32 = 0x00040000
+priv const NOTE_STYLE: u32 = 0x00CE0000 // caption, system menu, thick frame, minimize
+priv const WS_CHILD_VISIBLE: u32 = 0x50000000
+priv const EDIT_STYLE: u32 = WS_CHILD_VISIBLE | 0x00201044 // vertical scroll, multiline, auto-scroll, return
+priv const WM_DESTROY: u32 = 0x0002
+priv const WM_SIZE: u32 = 0x0005
+priv const WM_SETFOCUS: u32 = 0x0007
+priv const WM_SETFONT: u32 = 0x0030
+priv const WM_GETFONT: u32 = 0x0031
+priv const WM_COMMAND: u32 = 0x0111
+priv const EM_LIMITTEXT: u32 = 0x00C5
+priv const EM_GETLINECOUNT: u32 = 0x00BA
+priv const EM_SETMARGINS: u32 = 0x00D3
+priv const EN_UPDATE: u64 = 0x0400
+
+priv const CLASS_NAME: str = "PinnyBloodWin32Note"
+priv const WINDOW_SIZE: i32 = 320
+priv const HEADER: i32 = 32
+priv const EDIT_ID: i32 = 100
+priv const NEW_ID: i32 = 101
+priv const CLOSE_ID: i32 = 102

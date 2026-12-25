@@ -1,4 +1,4 @@
-# New comparison series: Rune and the five existing options
+# Windows UI comparison series
 
 The September 2026 benchmark remains the historical reference: [report](README.md),
 [raw results](results.csv), [SVG](benchmark.svg), and [PNG](benchmark.png).
@@ -6,14 +6,18 @@ Its scripts and five experiment implementations are unchanged. New runs go into
 their own folders under `runs/`; never combine September rows with a new run or
 overwrite a previous run directory.
 
-The new series adds an independent [Rune experiment](../Experiments/Pinny.Rune/README.md).
-The active `Pinny.Go/` application is outside this comparison. No local notes or
-cloud credentials are used. All GUI builds and measurements run locally on Windows.
+The [Rune](../Experiments/Pinny.Rune/README.md),
+[Blood UI](../Experiments/Pinny.Blood/README.md), and
+[Blood Win32](../Experiments/Pinny.BloodWin32/README.md) experiments extend
+these comparisons. GUI builds and measurements run locally on Windows
+with synthetic notes.
 
 ## Recorded series
 
 | Series | Status | Where to read |
 | --- | --- | --- |
+| 25 December 2026, direct Win32 follow-up | Blood UI, Blood Win32, Rust Win32 and Go Win32 with 24 measurements | [Results and chart](runs/2026-12-25-blood-win32/README.md) |
+| 25 December 2026, initial Blood UI run | Blood UI, Rust Win32 and Go Win32 with 18 measurements | [Results and chart](runs/2026-12-25-blood-ui/README.md) |
 | 27 September 2026 | Original five-build reference; 30 measurements; unchanged | [Historical report](README.md) |
 | 16 November 2026, attempt 02 | Completed six-build comparison; 60 measurements, matching window counts and 320 × 320 geometry at 96 DPI | [Results and chart](runs/2026-11-16-rune-comparison-02/README.md) · [Findings and checks](runs/2026-11-16-rune-comparison-02/NOTES.md) · [Size, for curiosity](runs/2026-11-16-rune-comparison-02/SIZE.md) |
 | 16 November 2026, attempt 01 | Interrupted after eight measurements by a transient counter error; retained, excluded from rankings | [Reason and preserved data](runs/2026-11-16-rune-comparison/README.md) |
@@ -75,6 +79,11 @@ not the full comparison:
 ```powershell
 .\Benchmarks\Measure-Comparison.ps1 -Variants 'Rust Rune' -Repetitions 1 -SettleSeconds 1 -CpuSeconds 2
 ```
+
+The [Blood UI](../Experiments/Pinny.Blood/README.md) and
+[Blood Win32](../Experiments/Pinny.BloodWin32/README.md) experiments are
+available by explicitly including `'Blood UI'` and `'Blood Win32'` in
+`-Variants`. Both generate the same benchmark notes in memory.
 
 Each completed run produces `README.md`, `SIZE.md`, `results.csv`, `summary.csv`,
 `gpu-samples.csv`, `environment.json` and `comparison.svg`. An interrupted run

@@ -1,0 +1,81 @@
+namespace pinny_blood
+
+priv struct Note {
+    id: u64
+    text: str
+    open: bool = true
+}
+
+@derive(Copy)
+priv enum Msg { New, Close(u64) }
+
+priv fn shell(notes: Vec<Note>, mut sh: ui.app.Shell<u64, Msg>) {
+    for note in notes {
+        if !note.open { continue }
+        let offset = 80.0 + (note.id % 5).to_f32() * 32.0
+        sh.window_with(note.id, "Pinny", ui.app.WindowSpec {
+            kind: .Standard {
+                initial_size: ui.app.Size.new(320.0, 320.0)
+                initial_origin: .Some(ui.app.Point.new(offset, offset))
+            }
+            theme: ui.tokens.Theme.Light
+        })
+        sh.on_close(.Close(note.id))
+    }
+}
+
+priv fn draw(id: u64, notes: Vec<Note>, mut v: ui.View<Msg>) {
+    let theme = ui.Theme.light()
+    let root = v.style(ui.Style { bg: .Some(theme.bg), pad: ui.Insets.all(8.0) })
+    v.col("note", ui.Box { h: .Fill, gap: 6.0, style: root }) { mut v =>
+        v.row("header", ui.Box { h: .Fixed(32.0), align: .Center, gap: 6.0 }) { mut v =>
+            v.button("new", "New", .New)
+            v.space()
+            v.button("close", "Close", .Close(id))
+        }
+        v.platform_field("body", "Note", notes[id].text,
+            ui.FieldSelection { anchor: 0, caret: 0 }, 0, true, ui.FieldSpec { h: .Fill })
+    }
+}
+
+priv fn update(mut notes: Vec<Note>, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    match msg {
+        .New => {
+            let id = notes.len()
+            notes.push(Note { id, text: "" })
+        }
+        .Close(id) => {
+            notes[id].open = false
+            for note in notes { if note.open { return } }
+            cmds.quit()
+        }
+    }
+}
+
+priv fn run(count: u64) -> u8 needs { ui.WindowHost } {
+    let notes: Vec<Note> = []
+    if count == 0 {
+        notes.push(Note { id: 0, text: "" })
+    } else {
+        for id in 0..count {
+            notes.push(Note { id, text: "Benchmark note ${id}\nA short plain-text note for comparison." })
+        }
+    }
+    let runner = ui.app.Runner.open<u64, Msg>()
+    defer runner.close()
+    while runner.next(mut notes, shell, draw, update) {}
+    if runner.open_error_count() > 0 { 2 } else { 0 }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemEnv, std.sys.SystemStdio, ui.WindowHost } {
+        let args = std.os.args()
+        if args.is_empty() { return run(0) }
+        if args.len() == 2 && args[0] == "--notes" {
+            let count = std.num.parse_u64(args[1]) ?? 0
+            if count >= 1 && count <= 100 { return run(count) }
+        }
+        std.sys.Stdio.eprintln("Usage: Pinny.Blood.exe [--notes COUNT] (1–100)")
+        2
+    }
+}

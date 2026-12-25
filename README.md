@@ -202,7 +202,8 @@ and [API and recovery](docs/SYNC.md).
 
 | Benchmark | What it covers | Results and details |
 | --- | --- | --- |
-| **Latest UI comparison — 16 November 2026** | WPF, WinForms, C# Win32, Rust Win32, Go Win32 and Rust Rune; 60 measurements with one/five notes | [Report](Benchmarks/runs/2026-11-16-rune-comparison-02/README.md) · [Findings](Benchmarks/runs/2026-11-16-rune-comparison-02/NOTES.md) · [Raw CSV](Benchmarks/runs/2026-11-16-rune-comparison-02/results.csv) |
+| **Blood UI and Win32 — 25 December 2026** | Blood UI, Blood Win32, Rust Win32 and Go Win32 with one and five notes | [Report](Benchmarks/runs/2026-12-25-blood-win32/README.md) · [Build and rerun](Experiments/Pinny.BloodWin32/README.md) |
+| **Rune UI comparison — 16 November 2026** | WPF, WinForms, C# Win32, Rust Win32, Go Win32 and Rust Rune; 60 measurements with one/five notes | [Report](Benchmarks/runs/2026-11-16-rune-comparison-02/README.md) · [Findings](Benchmarks/runs/2026-11-16-rune-comparison-02/NOTES.md) · [Raw CSV](Benchmarks/runs/2026-11-16-rune-comparison-02/results.csv) |
 | **Original UI comparison — 27 September 2026** | Five frozen implementations; 30 measurements, preserved unchanged | [Report](Benchmarks/README.md) · [Chart](Benchmarks/benchmark.png) · [Raw CSV](Benchmarks/results.csv) |
 | **Active Go memory investigation — 16 October 2026** | Before/after allocation benchmarks and whole-process measurements for the active app | [Report and commands](docs/MEMORY.md) |
 
@@ -210,11 +211,11 @@ and [API and recovery](docs/SYNC.md).
 · [Executable and source sizes, for curiosity](Benchmarks/runs/2026-11-16-rune-comparison-02/SIZE.md)
 · [Rune build and experiment notes](Experiments/Pinny.Rune/README.md)
 
-### Latest: six UI implementations including Rune
+### November comparison with Rune
 
-![Latest Pinny benchmark: private working set, all-window responsiveness and idle CPU for six implementations](Benchmarks/runs/2026-11-16-rune-comparison-02/comparison.svg)
+![November Pinny benchmark: private working set, all-window responsiveness and idle CPU for six implementations](Benchmarks/runs/2026-11-16-rune-comparison-02/comparison.svg)
 
-The latest series adds Rune, longer idle sampling, GPU counters and timing until
+The November series adds Rune, longer idle sampling, GPU counters and timing until
 all requested windows respond. Rune's median private working set was **52.6 MiB
 with one note and 157.7 MiB with five**, versus **2.7 MiB at both counts for Go
 Win32**. See the [full report](Benchmarks/runs/2026-11-16-rune-comparison-02/README.md)
